@@ -1,14 +1,10 @@
-#ifndef IMAGE_H
-#define IMAGE_H
+#ifndef TAILLES_H
+#define TAILLES_H
 
-struct pixel {
-    int r, v, b;
-};
+#include "image.h"
 
-struct image {
-    int hauteur, largeur;
-    int range;
-    struct pixel *pixels;
-};
+void ecrire_ppm(char *chemin, struct image I);
+struct image changer_format(struct image I, int largeur, int hauteur);
+void creer_tailles(struct image I, char *nom);
 
 #endif
