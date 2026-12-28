@@ -1,0 +1,49 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "image.h"
+#include "tailles.h"
+
+// Lit un fichier PPM P3. Renvoie 0 si OK, -1 en cas d'erreur.
+int lire_ppm(const char *chemin, struct image *img) {
+    FILE *f = fopen(chemin, "r");
+    if (f == NULL) {
+        printf("Erreur ouverture fichier\n");
+        return -1;
+    }
+
+    char format[3];
+    fscanf(f, "%2s", format);
+    fscanf(f, "%d %d %d", &img->largeur, &img->hauteur, &img->range);
+
+    int nb = img->largeur * img->hauteur;
+    img->pixels = malloc(nb * sizeof(struct pixel));
+    if (img->pixels == NULL) {
+        printf("Erreur malloc\n");
+        fclose(f);
+        return -1;
+    }
+
+    for (int i = 0; i < nb; i++) {
+        fscanf(f, "%d %d %d",
+               &img->pixels[i].r,
+               &img->pixels[i].v,
+               &img->pixels[i].b);
+    }
+
+    fclose(f);
+    return 0;
+}
+
+int main(void) {
+    struct image img;
+
+    if (lire_ppm("IMAGES/BASE_PPM/ville.ppm", &img) != 0) return 1;
+    creer_tailles(img, "ville");
+    free(img.pixels);
+
+    if (lire_ppm("IMAGES/BASE_PPM/voiture.ppm", &img) != 0) return 1;
+    creer_tailles(img, "voiture");
+    free(img.pixels);
+
+    return 0;
+}
