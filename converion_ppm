@@ -1,0 +1,62 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <dirent.h>
+
+struct pixel {
+    int r, v, b;
+};
+
+struct image {
+    int hauteur, largeur;
+    int range;
+    struct pixel *pixels;
+};
+
+void convertir_en_ppm(const char *nom_sans_ext, const char *extension) {
+    size_t taille = 256;
+    char *commande = malloc(taille);
+    if (commande == NULL) {
+        fprintf(stderr, "Erreur : malloc a échoué\n");
+        return;
+    }
+
+    snprintf(commande, taille,
+             "magick \"IMAGES/BASE/%s.%s\" -compress none \"IMAGES/BASE_PPM/%s.ppm\"",
+             nom_sans_ext, extension, nom_sans_ext);
+
+    int res = system(commande);
+    if (res != 0) {
+        fprintf(stderr, "Erreur : la conversion de %s.%s a échoué\n",
+                nom_sans_ext, extension);
+    }
+    free(commande);
+}
+
+int main(void) {
+    DIR *d = opendir("IMAGES/BASE");
+    if (d == NULL) {
+        perror("Impossible d'ouvrir IMAGES/BASE");
+        return 1;
+    }
+    struct dirent *entree = readdir(d);
+    while (entree != NULL) {
+        char fichier[200];
+        snprintf(fichier, sizeof(fichier), "%s", entree->d_name);
+        int i = strlen(fichier) - 1;
+        while (i >= 0 && fichier[i] != '.') {
+            i--;
+        }
+        if (fichier[0] != '.' && i > 0) {
+            char *extension = entree->d_name + i + 1;   
+            fichier[i] = '\0';                          
+            if (strcmp(extension, "jpg") == 0 ||
+                strcmp(extension, "jpeg") == 0 ||
+                strcmp(extension, "png") == 0) {
+                convertir_en_ppm(fichier, extension);
+            }
+        }
+        entree = readdir(d);
+    }
+    return 0;
+}
