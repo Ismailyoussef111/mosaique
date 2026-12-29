@@ -1,6 +1,6 @@
 #include "couleur.h"
 
-// Renvoie la couleur moyenne de I (a appeler avec l'image 4x3).
+
 struct pixel couleur_moyenne(struct image I) {
     struct pixel m = {0, 0, 0};
     int nb = I.largeur * I.hauteur;   // 12 pour l'image 4x3
