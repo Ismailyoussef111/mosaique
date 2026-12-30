@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <strings.h>    // strcasecmp
+#include <string.h>     // strcpy, strrchr, strcmp
 #include <dirent.h>     // opendir, readdir
 #include <sys/stat.h>   // mkdir
 #include "image.h"
@@ -15,7 +14,7 @@
 
 // Questions 1 et 2 : cree BASE_PPM puis 1024x768, 512x384, ..., 4x3.
 // mkdir ne fait rien si le dossier existe deja.
-void creer_dossiers(void) {
+void creer_dossiers() {
     char dossier[100];
 
     mkdir(BASE_PPM, 0755);
@@ -25,22 +24,9 @@ void creer_dossiers(void) {
     }
 }
 
-// Renvoie 1 si le fichier a une extension d'image, 0 sinon.
-// (ignore ".", ".." et les fichiers "ville.jpg:Zone.Identifier" de Windows)
-int est_une_image(const char *fichier) {
-    char *extensions[] = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".ppm"};
-    const char *point = strrchr(fichier, '.');   // dernier point du nom
-
-    if (point == NULL || point == fichier) return 0;
-    for (int i = 0; i < 6; i++) {
-        if (strcasecmp(point, extensions[i]) == 0) return 1;
-    }
-    return 0;
-}
-
 // Traite une image de BASE (questions a a g) et range sa couleur moyenne
 // dans *moyenne. Renvoie 0 si OK, -1 en cas d'erreur.
-int traiter_image(const char *fichier, const char *nom, struct pixel *moyenne) {
+int traiter_image(char *fichier, char *nom, struct pixel *moyenne) {
     char chemin[600], commande[1500];
     struct image I, J, K;
 
@@ -91,7 +77,7 @@ int traiter_image(const char *fichier, const char *nom, struct pixel *moyenne) {
     return 0;
 }
 
-int main(void) {
+int main() {
     creer_dossiers();
 
     DIR *dossier = opendir(BASE);
@@ -112,11 +98,11 @@ int main(void) {
         char nom[256];
         struct pixel m;
 
-        if (!est_une_image(entree->d_name)) continue;
-
-        // nom du fichier sans l'extension
+        // on ne garde que les fichiers qui finissent par ".jpg"
         strcpy(nom, entree->d_name);
-        *strrchr(nom, '.') = '\0';
+        char *point = strrchr(nom, '.');    // dernier point du nom
+        if (point == NULL || strcmp(point, ".jpg") != 0) continue;
+        *point = '\0';                      // on enleve l'extension
 
         // (h) une ligne "nom R G B" par image
         if (traiter_image(entree->d_name, nom, &m) == 0) {
