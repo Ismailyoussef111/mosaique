@@ -3,8 +3,8 @@
 
 #include "image.h"
 
-void ecrire_ppm(char *chemin, struct image I);
-struct image changer_format(struct image I, int largeur, int hauteur);
-void creer_tailles(struct image I, char *nom);
+struct image couper_quatre_tiers(struct image I);
+struct image redimensionner(struct image I, int largeur, int hauteur);
+struct image diviser_par_deux(struct image I);
 
 #endif
